@@ -8,7 +8,7 @@
 set -uo pipefail
 
 REPO="${OE_REPO:-aon-co-jp/maid-cafe-tokyo}"
-ASSET="open-english-installer-linux-x86_64.tar.gz"
+ASSET="${OE_ASSET:-maid-cafe-tokyo-linux-x86_64.tar.gz}"   # maid-cafe-tokyo の build-release が作る(bin/open-english-server・bin/rrd-server)
 ROOT="${OE_ROOT:-/root/easy-web.tokyo/maid-cafe.tokyo/english}"
 BIN="${OE_BIN:-$ROOT/server/target/release/open-english-server}"
 WEB="${OE_WEB:-$ROOT}"

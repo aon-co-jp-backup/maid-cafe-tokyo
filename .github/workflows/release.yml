@@ -24,6 +24,8 @@ jobs:
           key: build-${{ hashFiles('deps.lock') }}
           restore-keys: build-
       - run: scripts/build.sh
+        env:
+          KOKORO: "1"   # 本番VPSと同じく日本語音声(Kokoro)入りで作る
       - run: scripts/smoke.sh
       - uses: actions/upload-artifact@v4
         with:
