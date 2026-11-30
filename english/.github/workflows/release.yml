@@ -1,0 +1,343 @@
+name: Release installers (Windows/Linux/macOS)
+
+# タグ(例: v0.5.1)をpushすると、open-english-server(RPoemベース静的
+# 配信サーバー)をビルドし、Inno Setupでインストーラーをパッケージ化して
+# GitHub Releasesへ添付する。server/src/self_update.rs(このリポジトリの
+# 自動アップデート機能)がこのアセットを検出できるよう、`.iss`側の
+# OutputBaseFilename(`open-english-installer.exe`、2026-08-25変更——
+# 旧名`open-english-install.exe`は「インストーラーなのにinstallerと
+# 書かれていない」と分かりにくかったため、他の全リポジトリと合わせて
+# `<repo>-installer.exe`規則へ統一。旧名`open-english-setup-{version}.exe`
+# はさらに旧い名前)と同じ、ファイル名に"install"(`installer`は`install`
+# を含むため一致し続ける、旧リリースとの後方互換で"setup"も)を含む
+# .exeとしてアップロードする。Linux/macOS版tarballも同様に
+# `open-english-installer-<os_label>.tar.gz`へ統一。
+#
+# sibling path依存: server/Cargo.tomlが`../../RPoem/crates/
+# open-runo-poem-compat`をpath依存しているため、CI環境でも同じ相対位置
+# (このリポジトリのチェックアウトディレクトリの1つ上)へRPoemを
+# checkoutする(他リポジトリで踏んだ「sibling path依存を忘れるとCI失敗」
+# という罠を踏まないための対応、詳細はopen-raid-z/CLAUDE.md参照)。
+# **さらに、RPoem自身が`open-web-server`(open-web-server-wire/-core/
+# -ledger)へのsibling path依存を持つ**(RPoem単体のcheckoutだけでは
+# 不十分——実際にこのワークフローの初回実行で踏んだ実バグ、2026-08-11)。
+# **さらに、`RS-SmartTCP`自身も`open-raid-z`(open_raid_z_core/
+# zfs_accel_hlsl、RAID-Z2/Z3パリティ計算ブリッジ)へのsibling path依存を
+# 持つ**(v0.6.0リリースタグで初めて実際に踏んだCI失敗、2026-08-11)。
+# **さらに、server/Cargo.tomlは`open-cpu`(SIMD実行基盤)と`RS-JSON`にも
+# sibling path依存する**(この2つのcheckoutが漏れており、v0.7.0タグの
+# リリースワークフローが`open-cpu`未取得で`cargo build --release`失敗——
+# 2026-09-09に追加。以降v0.6.8のまま新リリースが出ていなかった原因)。
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    name: Windows installer (Inno Setup)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout RPoem (sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RPoem.git ../RPoem
+      - name: Checkout open-web-server (RPoem's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-web-server.git ../open-web-server
+      - name: Checkout RS-SmartTCP (open-web-server's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RS-SmartTCP.git ../RS-SmartTCP
+      - name: Checkout open-raid-z (RS-SmartTCP's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z
+      - name: Checkout open-cpu (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
+      - name: Checkout RS-JSON (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+      # 2026-09-14追加(ユーザー指示「ビルド速度自体の改善〈キャッシュ戦略の
+      # 見直し等〉が必要」への対応): `~/.cargo`のレジストリ・gitチェック
+      # アウト・`target/`をキャッシュし、依存クレートの再ダウンロード・
+      # 再コンパイルを省略する。sibling path依存(RPoem/open-cpu/RS-JSON等)
+      # はキャッシュキーに含まれないため、それらの内容が変わった場合は
+      # `workspaces`設定でtarget内の当該パッケージ分だけ再ビルドされる
+      # (Swatinem/rust-cacheの標準動作、正直な開示: 完全な差分検知では
+      # なく「Cargo.lock相当のハッシュ+ビルド成果物」ベースの近似)。
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "server -> target"
+      - name: Build open-english-server
+        working-directory: server
+        run: cargo build --release
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        working-directory: installer/windows
+        shell: pwsh
+        run: |
+          # 2026-08-17変更: タグ名(例: v0.6.7)からバージョン番号を取り出し、
+          # `/DMyAppVersion=...`でInno Setupへ渡す(Add/Remove Programsに
+          # 表示されるバージョン番号を実際のリリースと同期させるため——
+          # 従来は.iss内のハードコード値が何度もリリースを跨いで取り残され、
+          # ファイル名(以前はバージョン入り)まで古いままになっていた
+          # 実バグの根本対応)。ファイル名自体は`open-english-install.exe`
+          # 固定(バージョン番号を含まない)なのでこのバージョン渡しは
+          # Add/Remove Programsの表示のみに影響する。
+          $version = "${{ github.ref_name }}" -replace '^v', ''
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$version" open-english.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-english-windows-installer
+          path: installer/windows/dist/*.exe
+
+  build-unix-installer:
+    name: Unix installer (${{ matrix.os_label }})
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os_label: linux-x86_64
+          - runner: macos-latest
+            os_label: macos-aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout RPoem (sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RPoem.git ../RPoem
+      - name: Checkout open-web-server (RPoem's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-web-server.git ../open-web-server
+      - name: Checkout RS-SmartTCP (open-web-server's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RS-SmartTCP.git ../RS-SmartTCP
+      - name: Checkout open-raid-z (RS-SmartTCP's own sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z
+      - name: Checkout open-cpu (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
+      - name: Checkout RS-JSON (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+      # 2026-09-14追加(キャッシュ戦略、Windows版ジョブのコメント参照)。
+      # matrixジョブ(Linux/macOS)なので`os_label`をキャッシュキーに含めて
+      # 混ざらないようにする(Swatinem/rust-cacheはOS名を自動的にキーへ
+      # 含めるため、実際には`shared-key`指定が無くても環境ごとに分離
+      # される——明示しておくことで意図を文書化する)。
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "server -> target"
+          shared-key: ${{ matrix.os_label }}
+      - name: Build open-english-server
+        working-directory: server
+        run: cargo build --release
+      - name: Package tarball
+        run: |
+          set -eu
+          PKG="open-english-installer-${{ matrix.os_label }}"
+          mkdir -p "$PKG/icons"
+          cp server/target/release/open-english-server "$PKG/"
+          # クライアント静的ファイルの正本は web/(2026-09-15、
+          # open-english-pcの再統合によりsubmoduleではなく本体直下)。
+          # README.md 以外を全て入れる。
+          find web -maxdepth 1 -type f ! -name README.md -exec cp {} "$PKG/" \;
+          cp web/icons/* "$PKG/icons/"
+          cp installer/unix/install.sh installer/unix/fetch-aruaru-llm.sh "$PKG/"
+          chmod +x "$PKG/install.sh" "$PKG/fetch-aruaru-llm.sh" "$PKG/open-english-server"
+          tar -czf "$PKG.tar.gz" "$PKG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-english-installer-${{ matrix.os_label }}
+          path: open-english-installer-${{ matrix.os_label }}.tar.gz
+
+  # Android同梱のネイティブバイナリ(2026-11-06新設)。APKの `jniLibs/arm64-v8a` に入る
+  # libopenenglishserver.so(open-english-server)・libaruarullm.so(aruaru-llm)・libopen_cpu.so を
+  # **毎回ここでビルド**し、build-android がAPKへ反映する(gitにコミット済みの旧バイナリが
+  # 混ざったままリリースされる事故=v0.8.15のAndroid不整合の再発防止)。失敗したらリリース全体を失敗させる。
+  build-android-native:
+    name: Android native libs (server / aruaru-llm / open-cpu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout sibling path dependencies
+        run: |
+          set -eu
+          for r in RPoem open-web-server RS-SmartTCP open-raid-z open-cpu RS-JSON open-cuda aruaru-llm; do
+            git clone --depth=1 "https://github.com/aon-co-jp/$r.git" "../$r"
+          done
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools ndk;27.1.12297006
+      - name: Install glslc (open-cuda's opencuda-shader-build compiles Vulkan shaders at build time)
+        run: sudo apt-get update && sudo apt-get install -y glslc
+      - name: Install Rust target and cargo-ndk
+        run: |
+          set -eu
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Build the three native binaries
+        run: |
+          set -eu
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
+          STRIP="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+          OUT="$PWD/native-libs"; mkdir -p "$OUT"
+          (cd server && cargo ndk -t arm64-v8a build --release)
+          cp server/target/aarch64-linux-android/release/open-english-server "$OUT/libopenenglishserver.so"
+          (cd ../aruaru-llm && cargo ndk -t arm64-v8a build --release)
+          cp ../aruaru-llm/target/aarch64-linux-android/release/aruaru-llm "$OUT/libaruarullm.so"
+          (cd ../open-cpu && cargo ndk -t arm64-v8a build --release)
+          cp ../open-cpu/target/aarch64-linux-android/release/libopen_cpu.so "$OUT/libopen_cpu.so"
+          "$STRIP" "$OUT"/*.so
+          # 新しい(Connect版)ことの確認: 旧REST版には無い文字列を含むこと
+          grep -qa 'aruaru_llm.Llm' "$OUT/libaruarullm.so"
+          grep -qa 'openenglish.' "$OUT/libopenenglishserver.so"
+          ls -la "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-native-libs
+          path: native-libs/*.so
+
+  # Android スマホ版 / タブレット版 APK(mobile/android/ を product
+  # flavor phone/tablet でビルド。設計は BUILD.md 参照。2026-09-15、
+  # open-english-pcの再統合によりsubmoduleではなく本体直下)。
+  # リリース署名鍵(2026-09-11追加、ANDROID_KEYSTORE_* シークレット)が
+  # 設定されていれば assemble*Release(リリース署名済み)、無ければ
+  # assemble*Debug(debug署名、ビルド自体は常に成功する)にフォールバックする。
+  build-android:
+    name: Android APK (phone / tablet)
+    needs: [build-android-native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the freshly built native libs into jniLibs (replaces the committed ones)
+        uses: actions/download-artifact@v4
+        with:
+          name: android-native-libs
+          path: mobile/android/app/src/main/jniLibs/arm64-v8a
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # 2026-09-20修正: Googleが`tools`パッケージを配布から外したため、setup-androidの
+      # 既定(`tools platform-tools`)が"Failed to find package 'tools'"で失敗していた
+      # (v0.8.8のAndroidジョブ)。`platform-tools`のみを指定する。
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools ndk;27.1.12297006 cmake;3.22.1
+      # 2026-09-14追加(キャッシュ戦略、Windows版ジョブのコメント参照)。
+      # Gradleのホームディレクトリ(依存ライブラリのダウンロードキャッシュ)
+      # とビルドキャッシュをGitHub Actionsキャッシュへ保存し、次回以降の
+      # 依存解決・コンパイルを省略する。
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          # step 単位の `if:` は secrets コンテキストを参照できない
+          # (GitHub Actions の制約)ため、シェル側で空チェックする。
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/open-english-release.jks"
+          else
+            echo "no ANDROID_KEYSTORE_BASE64 secret -> skipping keystore decode"
+          fi
+      - name: Build phone & tablet APKs
+        working-directory: mobile/android
+        env:
+          # 前ステップで secrets.ANDROID_KEYSTORE_BASE64 が空なら鍵ファイルを
+          # 作らないため、その場合は ANDROID_KEYSTORE_PATH も未設定のままにし
+          # (`env: {}` で空文字を渡さない)、build.gradle.kts 側が debug 署名へ
+          # フォールバックする(BUILD.md 参照)。
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/open-english-release.jks', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          chmod +x gradlew
+          if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
+            echo "signing: release keystore present -> assemble*Release"
+            ./gradlew --no-daemon assemblePhoneRelease assembleTabletRelease
+            OUT_PHONE=app/build/outputs/apk/phone/release/app-phone-release.apk
+            OUT_TABLET=app/build/outputs/apk/tablet/release/app-tablet-release.apk
+          else
+            echo "signing: no release keystore secret -> assemble*Debug (debug-signed, installable but not for distribution)"
+            ./gradlew --no-daemon assemblePhoneDebug assembleTabletDebug
+            OUT_PHONE=app/build/outputs/apk/phone/debug/app-phone-debug.apk
+            OUT_TABLET=app/build/outputs/apk/tablet/debug/app-tablet-debug.apk
+          fi
+          mkdir -p ../../android-apks
+          cp "$OUT_PHONE" ../../android-apks/open-english-android-phone.apk
+          cp "$OUT_TABLET" ../../android-apks/open-english-android-tablet.apk
+          # APKに新しい(Connect版)ネイティブライブラリが入っていることを確認(旧バイナリ混入の検出)
+          for APK in "$OUT_PHONE" "$OUT_TABLET"; do
+            unzip -p "$APK" lib/arm64-v8a/libaruarullm.so | grep -qa 'aruaru_llm.Llm' || { echo "FAIL: $APK has an old libaruarullm.so"; exit 1; }
+            unzip -p "$APK" lib/arm64-v8a/libopenenglishserver.so | grep -qa 'openenglish.' || { echo "FAIL: $APK has an old libopenenglishserver.so"; exit 1; }
+          done
+          echo "OK: both APKs contain the Connect-era native libraries"
+      - name: Print release signing SHA-256 fingerprint (for Android App Links assetlinks.json)
+        # 2026-09-23追加(ユーザー報告「WEB版アクセス時にインストール済み
+        # アプリが自動起動しないBUG」→実際にはApp Links自体が未実装だった
+        # ことが判明、その実装に必要)。ここで出力するのは証明書
+        # (公開情報)のSHA-256フィンガープリントのみで、秘密鍵の値は
+        # 一切出力しない——`https://easy-web.tokyo/.well-known/
+        # assetlinks.json`へこの値を転記する。リリース鍵シークレットが
+        # 無い(debug署名)場合はこのフィンガープリントはApp Links検証に
+        # 使えない旨を明示する。
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/open-english-release.jks', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
+            echo "=== Release signing SHA-256 fingerprint (public, safe to log) ==="
+            keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>/dev/null | grep "SHA256:"
+            echo "=== Copy the above SHA256 value into assetlinks.json's sha256_cert_fingerprints ==="
+          else
+            echo "no release keystore -> this build is debug-signed; its fingerprint cannot be used for Android App Links verification"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-english-android-apks
+          path: android-apks/*.apk
+
+  release:
+    name: GitHub Releaseへ添付
+    needs: [build-windows-installer, build-unix-installer, build-android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            open-english-windows-installer/*.exe
+            open-english-installer-linux-x86_64/*.tar.gz
+            open-english-installer-macos-aarch64/*.tar.gz
+            open-english-android-apks/*.apk
+
+  # 2026-10-21: リポジトリを maid-cafe-english へ改名・お引越しした。更新の参照先は**新旧の両方**を永久に残す
+  # (ユーザー指示)ため、元の open-english で作った同じ成果物を、新しい参照先にも同じタグで公開する。
+  # 新しい参照先への書き込み権限を持つトークンをシークレット MAID_CAFE_ENGLISH_TOKEN に入れておくこと
+  # (推奨: 対象リポジトリ maid-cafe-english だけの Contents: Read and write の細粒度トークン)。
+  # 未設定なら警告だけ出して何もしない(元のリリースは影響を受けない)。
+  mirror-to-maid-cafe-english:
+    name: 新しい参照先(maid-cafe-english)へも同じリリースを公開
+    needs: [release]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'aon-co-jp/open-english'
+    env:
+      MIRROR_TOKEN: ${{ secrets.MAID_CAFE_ENGLISH_TOKEN }}
+    steps:
+      - name: Copy the release assets
+        run: |
+          if [ -z "$MIRROR_TOKEN" ]; then
+            echo "::warning::MAID_CAFE_ENGLISH_TOKEN is not set - skipping the copy to aon-co-jp/maid-cafe-english (the release in open-english is unaffected)"
+            exit 0
+          fi
+          TAG="${GITHUB_REF_NAME}"
+          mkdir assets && cd assets
+          GH_TOKEN="${{ github.token }}" gh release download "$TAG" --repo "${{ github.repository }}"
+          NOTES="Same binaries as aon-co-jp/open-english ${TAG} (copied, not rebuilt). / aon-co-jp/open-english の ${TAG} と同一のバイナリです(コピーであり再ビルドではありません)。"
+          if GH_TOKEN="$MIRROR_TOKEN" gh release view "$TAG" --repo aon-co-jp/maid-cafe-english >/dev/null 2>&1; then
+            GH_TOKEN="$MIRROR_TOKEN" gh release upload "$TAG" ./* --clobber --repo aon-co-jp/maid-cafe-english
+          else
+            GH_TOKEN="$MIRROR_TOKEN" gh release create "$TAG" ./* --repo aon-co-jp/maid-cafe-english --target master --title "$TAG" --notes "$NOTES" --latest
+          fi

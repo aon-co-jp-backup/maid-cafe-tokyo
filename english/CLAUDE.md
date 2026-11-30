@@ -8588,6 +8588,46 @@ Reading into `serde_json::Value` gives almost no speed-up even with SIMD (188 ms
 - Интерфейсы, форма которых задана внешним стандартом (ACME, обратные вызовы OAuth, вебхуки сторонних сервисов, проверки работоспособности, статические файлы, OTLP), остаются обычным HTTP.
 - **Если есть сомнения — выбирайте Connect.**
 
+
+## 2026-11-19 世界情勢Q&A: 類義語で探し直す機能と、回答できなかった質問の学習(別アカウントでの再開用) / News Q&A: similar-word search and opt-in learning
+
+### 日本語
+**何ができるようになったか**
+- 質問にぴったり合う保存記事が無いとき、**類義語**(例: 戦争→紛争/conflict、休戦→ceasefire)で保存記事を探し直します。見つかったときは、回答の先頭に「類義語で探しました」と日本語と英語で書きます。それでも見つからなければ、これまでどおり Google・YouTube・aruaru-search の案内を出します。
+- 次の質問では類義語を足しません: **数字を含む質問**(日付・番号は、言い換えると別の意味になるため)。足す類義語は**最大8語**です(多すぎると関係のない記事が混ざるため)。
+- **回答できなかった質問の学習**(既定はOFF): インストールした本人のPC(`localhost`、プロキシを通らない接続)から、本人が `learn=1` を付けて質問したときだけ働きます。保存するのは質問から取り出した**言葉と回数だけ**で、質問文そのものは保存しません。VPSなど公開サーバーでは働きません(実測で、テーブルが作られないことを確認)。多く出た言葉は `top_unanswered` で見られますが、**辞書には自動で入れません**(人が確認して `SYNONYMS` に足します)。
+- 変更は `server/src/news_qa.rs`(`similar_terms`・`record_unanswered`・`top_unanswered`)と `server/src/main.rs`(`news_ask`)です。コミット `bd7e026`・`9b421f2`・`6502c12`・`769c085`(`maid-cafe-english` の `master`)。テストは news_qa の16件が成功。
+
+**本番(VPS)の状態**
+- 本番は `open-english` リポジトリのクローン(`/root/easy-web.tokyo/open-english`)から動いています。上のコミットは `maid-cafe-english` にあるため、同じ内容をパッチとして当て、ビルドして差し替えました(`open-english.service` と `open-english-demo.service` は active、`maid-cafe.tokyo` は200、エラーログ0)。
+- そのため、VPSのクローンには**未コミットの変更が残っています**。`git pull` する前に必ず確認してください。戻すときは `/root/open-english-server.before-similar-20261119` か `.before-learn-20261119` を使います。
+
+**まだ終わっていないこと**
+1. 学習をONにする**画面(ボタン)**がまだ無い。今は `learn=1` を付けた呼び出しだけで動く。
+2. localhost で実際に言葉が記録される場面の通し確認(判定は既存の `is_local_request` を使用)。
+3. 類義語表は15組だけ。実際に多く出た言葉を見て増やす。
+4. `open-english` リポジトリ側への取り込み(今は VPS のパッチのみ)。
+
+**再開用メッセージ(そのまま貼り付け)**: 「`F:\runo\repository\_work\mce`(maid-cafe-english)の `PORTING.md` 末尾『2026-11-19 世界情勢Q&A』を読んでから再開します。未了は、学習をONにする画面、localhost での記録の通し確認、類義語表の拡張、open-english 側への取り込みです。決まり: 新しいRESTは作らない、秘密は表示しない、質問文は保存しない、実機で確認してから完了と報告する。」
+
+### English (simple words, easy to read)
+**What is new**
+- When no saved news article matches a question, the app now tries **similar words** (for example, "war" and "conflict", or "truce" and "ceasefire"). If this finds articles, the answer starts with a short note in Japanese and English: "I searched with similar words." If nothing is found, the app still shows the Google, YouTube and aruaru-search links as before.
+- It does **not** add similar words when the question has **a number** in it (dates and numbers can change meaning if we swap words). It adds **at most 8** words, because too many words bring in unrelated news.
+- **Learning from unanswered questions** is **off by default**. It works only when the question comes from the owner's own PC (`localhost`, not through a proxy) **and** the owner adds `learn=1`. It saves only the **words and how many times they appeared**. It never saves the question itself. It does not work on public servers such as the VPS (we checked that the table is not even created). Common words can be listed with `top_unanswered`, but they are **never added to the dictionary automatically**. A person checks them and adds them to `SYNONYMS`.
+- Changed files: `server/src/news_qa.rs` (`similar_terms`, `record_unanswered`, `top_unanswered`) and `server/src/main.rs` (`news_ask`). Commits: `bd7e026`, `9b421f2`, `6502c12`, `769c085` (branch `master` of `maid-cafe-english`). All 16 news_qa tests pass.
+
+**Production (VPS)**
+- Production runs from a clone of the `open-english` repository (`/root/easy-web.tokyo/open-english`). Our commits live in `maid-cafe-english`, so we applied the same change as a patch, built it and swapped the program (`open-english.service` and `open-english-demo.service` are active, `maid-cafe.tokyo` returns 200, no errors in the log).
+- Because of this, the VPS clone has **changes that are not committed**. Please check before you run `git pull`. To go back, use `/root/open-english-server.before-similar-20261119` or `.before-learn-20261119`.
+
+**Not finished yet**
+1. There is **no button or screen** yet to turn learning on. Today it works only with a call that has `learn=1`.
+2. We have not yet watched words being saved on a real `localhost` run (the check itself uses the existing `is_local_request`).
+3. The similar-word table has only 15 groups. We should grow it by looking at the words people really use.
+4. The change is not yet in the `open-english` repository (it is only a patch on the VPS).
+
+**Message to paste when you continue**: "Read 'PORTING.md', the last section '2026-11-19 世界情勢Q&A', in `F:\runo\repository\_work\mce` (maid-cafe-english) before you start. Open items: a screen to turn learning on, a real localhost check of saving words, a bigger similar-word table, and moving the change into open-english. Rules: no new REST, never print secrets, never save the question text, and check on a real system before saying it is done."
 ## aruaru-llm 呼び出しの Connect 化(2026-11-05)
 
 aruaru-llm は REST を全廃し `POST /aruaru_llm.v1.Llm/<Method>`(JSON)のみ受ける(同リポジトリ `connect-migration` ブランチ、main 未マージ・VPS 未反映)。open-english 側の呼び出し元を同時に直した。
@@ -8650,3 +8690,59 @@ English: Features that use AI/LLMs follow the file above: short context, caps an
 ## 2026-11-20 融合の記録: maid-cafe.tokyo / Fusion record
 **日本語**: このリポジトリ(英会話・学習)は、データ分析の realdata.pro と融合して **maid-cafe.tokyo** になりました。融合後の入口・配備の正本は [`maid-cafe-tokyo`](https://github.com/aon-co-jp/maid-cafe-tokyo) です。ここのコードは、融合後も英会話・学習の部品(open-english-server)として使われ続けます。リリースやミラーの手順は変えていません(コード自体の統合は、配備を壊さないよう別途、試験してから行います)。
 **English**: This repository (English learning) has been fused with data analysis (realdata.pro) into **maid-cafe.tokyo**. The entrance and deployment source of truth after the fusion is [`maid-cafe-tokyo`](https://github.com/aon-co-jp/maid-cafe-tokyo). The code here keeps serving as the English-learning part (open-english-server). Release and mirror steps are unchanged; merging the code itself will be done separately, after tests, so as not to break deployment.
+
+## 2026-11-22 追記: 翻訳の高速化の知見を関連リポジトリで共有 / Sharing the translation-speed findings (日本語・English)
+
+### 日本語
+**共有する相手(同時に開発する)**: `open-tv-chat`(音声翻訳の本体)、`maid-cafe-english`(`maid-cafe.tokyo` の英語学習。翻訳・音声)、`maid-cafe-tokyo`(`https://maid-cafe.tokyo` の運用先)、`aruaru-llm`・`open-cuda`・`open-cpu`・`open-directx`(推論の土台)。なお、`open-maid-cafe` という名前のリポジトリは `aon-co-jp` に**存在しません**(あるのは `maid-cafe-tokyo`・`maid-cafe-english`・`maid-cafe-se`・`maid-cafe-programming-school`)。
+**実測(CPU のみ、Ryzen 9 3950X・WSL・GPU は GT 730 2GB で実質使えない)**: 翻訳モデル MADLAD-400 3B(q4k、約1.65GB)を candle の quantized-t5 例で実行。
+- 読み込みに約30秒かかるため、**常駐させて1回だけ読み込む**(標準入力から1行ずつ訳す形に改造、環境変数 `MT_TOKIENIZER` でトークナイザーを指定)。
+- **短い文ごとに訳す**と、1文あたり約3〜8秒(2.7語/秒)。長い文をまとめるより、前半が落ちにくい。
+- `RUSTFLAGS="-C target-cpu=native"` で語速が約2.3→2.7語/秒(約15%向上)。
+- 音声認識(`rs-whisper` tiny、11秒の音声で約10.5秒)と合わせても、**そのままではリアルタイムに届かない**。次の候補は、小さい翻訳モデル、`open-cuda-llm` への T5 追加と比較、`open-cuda-whisper` との音声認識の比較、音声合成(Piper/Kokoro)。
+**取り込み方針**: maid-cafe-english の翻訳・音声(AI回答や聞き取り)は、常駐+文ごと+native ビルドをまず適用する。新しい REST は作らず Connect/gRPC で呼ぶ。VPS は4コアで遅いので、**測定・開発は手元PC**、VPS は配備と確認だけ。
+**未了**: (1)`open-cuda-llm` への T5 実装と candle との比較、(2)`open-cuda-whisper` と `rs-whisper` の比較、(3)GPU(Vulkan/DirectX)の実測(この PC の GT 730 は古く効果は期待薄)、(4)各リポジトリのコードへの実際の反映(今回は文書のみ)。
+
+### English
+**Who shares this (developed together)**: `open-tv-chat` (the voice-translation app), `maid-cafe-english` (English learning for `maid-cafe.tokyo`: translation and voice), `maid-cafe-tokyo` (the site running at `https://maid-cafe.tokyo`), and `aruaru-llm`, `open-cuda`, `open-cpu`, `open-directx` (the inference base). Note: there is **no** repository named `open-maid-cafe` in `aon-co-jp` (the existing ones are `maid-cafe-tokyo`, `maid-cafe-english`, `maid-cafe-se` and `maid-cafe-programming-school`).
+**Measured (CPU only; Ryzen 9 3950X, WSL; the GT 730 2 GB GPU is effectively unusable)**: the MADLAD-400 3B translation model (q4k, about 1.65 GB) run with candle's quantized-t5 example.
+- Loading takes about 30 s, so **keep it resident and load once** (patched to translate one line at a time from stdin; the tokenizer path comes from env `MT_TOKENIZER`).
+- **Translating short sentences one by one** takes about 3 to 8 s each (2.7 tokens/s) and drops the first half less often than long input.
+- `RUSTFLAGS="-C target-cpu=native"` raised speed from about 2.3 to 2.7 tokens/s (about 15%).
+- Even with speech recognition (`rs-whisper` tiny, about 10.5 s for 11 s of audio) it is **still not real time**. Next candidates: a smaller translation model, adding T5 to `open-cuda-llm` and comparing, comparing `open-cuda-whisper` for recognition, and speech synthesis (Piper/Kokoro).
+**Adoption policy**: apply resident + sentence-by-sentence + native build first to maid-cafe-english's translation and voice (AI answers and listening). No new REST; call over Connect/gRPC. The VPS has 4 slow cores, so **measure and develop on the local PC**; use the VPS only to deploy and verify.
+**Open**: (1) T5 in `open-cuda-llm` and a comparison with candle; (2) `open-cuda-whisper` vs `rs-whisper`; (3) GPU (Vulkan/DirectX) measurements (this PC's GT 730 is old, little gain expected); (4) real code changes in each repository (this round is documentation only).
+
+### 再開用メッセージ(2026-11-22、翻訳高速化・関連リポジトリ共有) / Resume message
+**日本語**: 前の続きです。`F:\runo\PORTING.md` 末尾の「翻訳の高速化の知見を関連リポジトリで共有」を読んでから、`open-tv-chat`・`maid-cafe-english`・`maid-cafe-tokyo`(`open-maid-cafe` という名前のリポジトリは存在しません)・`aruaru-llm`・`open-cuda`・`open-cpu`・`open-directx` の未了を、確認なしで自動で進めてください。順番: (1)常駐+文ごと翻訳を maid-cafe-english のコードへ反映、(2)`open-cuda-llm` に T5 を追加して candle と比較、(3)`open-cuda-whisper` と `rs-whisper` の比較、(4)GPU 実測。作業は手元PC(WSL)、VPS は配備と確認のみ。決まり: 本物で確認してから完了、秘密は書かない、新しいRESTは作らない、返答は日本語のみ。
+**English**: Continuing from before. Read "Sharing the translation-speed findings" at the end of `F:\runo\PORTING.md`, then keep working through the open items of `open-tv-chat`, `maid-cafe-english`, `maid-cafe-tokyo` (there is no repository named `open-maid-cafe`), `aruaru-llm`, `open-cuda`, `open-cpu` and `open-directx` without asking. Order: (1) apply resident + sentence-by-sentence translation to maid-cafe-english's code; (2) add T5 to `open-cuda-llm` and compare with candle; (3) compare `open-cuda-whisper` with `rs-whisper`; (4) GPU measurements. Work on the local PC (WSL); use the VPS only to deploy and verify. Rules: verify on real systems before saying done, never write secrets, no new REST.
+
+## Versionless API の方針 / Versionless API policy (2026-11-25)
+**日本語**: このリポジトリのAPIは **Versionless**(URL・パッケージ名に `v1` 等を付けず、互換性を壊さず足すだけで進化させる)。欄は足すだけ・足す欄は省略可能・知らない欄は無視・名前変更は新名を足して旧を非推奨に(期限は既定で6か月以上、使用0を確認してから削除)・enumは未知の値を許容・安全上の緊急修正は例外。既存の `.v1` は呼び出し側を壊さないよう当面残し、版なしの別名を追加して段階的に畳む。詳細・出典は [`runo/API-POLICY.md`](https://github.com/aon-co-jp/runo/blob/main/API-POLICY.md) 末尾。適用はこれから順に行う。
+**English**: This repository's APIs are **Versionless**: no `v1` in URLs or package names; evolve by adding only, without breaking compatibility. Only add fields, new fields are optional, ignore unknown fields, rename by adding the new name and deprecating the old (default deadline 6 months or more, remove only after confirming zero use), tolerate unknown enum values, emergency security fixes are the exception. Existing `.v1` names stay for now so callers do not break; a versionless alias is added and `.v1` is retired in stages. Details and sources: the end of [`runo/API-POLICY.md`](https://github.com/aon-co-jp/runo/blob/main/API-POLICY.md). Rollout is step by step.
+
+## 完成まで作り切る方針 / Finish everything policy (2026-11-27)
+**日本語**: 全リポジトリで、**未確認は自動で確認し、未実施は実施し、未了は完成させる**(確認を求めず進める)。使用頻度が低いと判断される機能や、**1から作り直す大規模開発になる内容でも、やめずに最後まで開発・TEST・DEBUGする**(別の方式で済ませない、後回しにしない)。進め方: 調査(英語・日本語の検索とGitHub) → 設計 → 実装 → 実機/実データで確認 → 失敗は原因を直して再試験 → README・CLAUDE・PORTING・POLICY を日英で更新 → push。「できた」と書くのは実測した範囲だけ、確認できなかった所は「未確認」と正直に書く。例外(確認を取る): 元に戻せない削除、秘密の公開、所有者の認証・決済・実機操作が要るもの、利用者のシステム設定の変更。
+**English**: In every repository, **verify what is unverified, do what is not yet done, and finish what is unfinished** automatically, without asking. Even features that look rarely used, or work that means **a large rewrite from scratch, are developed, tested and debugged to the end** (no substituting another approach, no postponing). Method: research (English and Japanese search plus GitHub) -> design -> implement -> verify on real devices or data -> fix causes and retest on failure -> update README, CLAUDE, PORTING and POLICY in Japanese and English -> push. Write "done" only for what was measured, and say "unverified" honestly for the rest. Exceptions that still need confirmation: irreversible deletions, publishing secrets, anything needing the owner's authentication, payment or real-device actions, and changes to the user's system settings.
+**English**: In every repository, **verify what is unverified, do what is not yet done, and finish what is unfinished** automatically, without asking. Even features that look rarely used, or work that means **a large rewrite from scratch, are developed, tested and debugged to the end** (no substituting another approach, no postponing). Method: research (English and Japanese search plus GitHub) -> design -> implement -> verify on real devices or data -> fix causes and retest on failure -> update README, CLAUDE, PORTING and POLICY in Japanese and English -> push. Write "done" only for what was measured, and say "unverified" honestly for the rest. Exceptions that still need confirmation: irreversible deletions, publishing secrets, anything needing the owner's authentication, payment or real-device actions, and changes to the user's system settings.
+## 2026-11-27 maid-cafe.tokyo の無料AI入口(ログイン必須・メモリー監視つき) / Free AI gate on maid-cafe.tokyo
+
+**日本語**
+- VS Code 拡張 maid-cafe-vsc が既定の `https://maid-cafe.tokyo` で無料AI(aruaru-llm の Translate / Generate / Ocr)を使えるよう、open-english サーバー(maid-cafe.tokyo の前面の裏、127.0.0.1:8104)に版なしConnectの門 `POST /openenglish.AiGate/<Method>` を追加した(`server/src/ai_gate.rs`)。新しいRESTは無し。aruaru-llm(127.0.0.1:4600)は外へ出さず、門を通した3メソッドだけ転送する(`/aruaru_llm.Llm/*` を前面から呼ぶと404)。
+- ログイン: `RequestOtp {email}` → メールのコード → `VerifyOtp {email, code}` → AI専用トークン(7日、`Authorization: Bearer`)。発行・検証は既存 `auth.rs` を再利用(管理者限定のチェックだけ外した `request_otp_any`)。通常のログインセッションは発行しないので管理者2段階認証の迂回にならない。トークンはメモリ保持で、サーバー再起動で消える(再ログインが要る)。
+- 入場制限: `/proc/meminfo` の MemAvailable を2秒ごとに測り、10秒ごとに同時実行上限を自動調整(空き<350MBで半減、>700MBかつ上限まで使用・応答60秒未満で+1、最大4)。空き<200MBは新規を即503+Retry-After、上限超えは待ち行列(8人・20秒)、あふれたら503。**「AI」と呼べるのはこの規則ベースの自動制御(AIMD)までで、機械学習ではない**。aruaru-llm 側の公平キューには `x-tenant: maid-cafe-vsc` で参加。環境変数 `AI_GATE_*` で変更可。
+- 翻訳ワーカー: M2M100 418M int8(MIT)を `aruaru-translate.service`(127.0.0.1:4620、2スレッド、MemoryMax=900M)で常駐させ、aruaru-llm に drop-in `30-translate.conf` で `ARUARU_TRANSLATE_URL` を設定。実測: ワーカーRSS約670MB、導入後の空き約730〜1000MB、1文約1.5秒。
+- 本番実測(2026-11-27): 未ログイン4メソッド401、偽トークン401、`.v1`404、前面から `aruaru_llm.Llm/*` 404、各ドメインの応答は入れ替え前と同一、エラーログ0。ログイン後の通し(OTP→トークン→Translate が「こんばんは。天気はかわいい。」を返す、Generate 200、空のOcr 400、空きメモリ閾値で503+Retry-After、上限1・待ち1で4同時→503×3/200×1)は、同じバイナリをVPSの127.0.0.1だけで一時起動し、SMTP未設定時だけ働く開発用のコード表示で確認。**実メールでのOTP受信は人の操作が要るため未確認**。旧バイナリは `open-english-server.before-aigate-20261127`。
+- 注意(事故の記録): 一時起動を `/root` 直下で行ったところ、組み込みの部品自動更新(`component_update.rs`)が `/root/aruaru-llm`(リポジトリへのリンク)を自分の部品と見なし、本番 aruaru-llm を3回停止させた(systemdが自動再起動、ファイルの上書きは無し、一時ファイルは削除済み)。試験用の起動は部品フォルダーの無い専用フォルダーで行うこと。
+
+**English**
+- To let the VS Code extension maid-cafe-vsc use the free AI (aruaru-llm Translate / Generate / Ocr) at the default `https://maid-cafe.tokyo`, the open-english server (behind the maid-cafe.tokyo front, 127.0.0.1:8104) gained a versionless Connect gate `POST /openenglish.AiGate/<Method>` (`server/src/ai_gate.rs`). No new REST. aruaru-llm (127.0.0.1:4600) stays private; only these three methods are forwarded through the gate (`/aruaru_llm.Llm/*` from the front is 404).
+- Login: `RequestOtp {email}` → e-mailed code → `VerifyOtp {email, code}` → an AI-only token (7 days, `Authorization: Bearer`). Issuing and checking reuse `auth.rs` (`request_otp_any` only drops the admin-only check). It never issues a normal login session, so it cannot bypass the admin two-step login. Tokens live in memory and vanish on restart (log in again).
+- Admission: MemAvailable from `/proc/meminfo` every 2 s; every 10 s the concurrency limit adapts (halve below 350 MB free; +1 above 700 MB when saturated and responses are under 60 s; max 4). Below 200 MB new requests get 503 + Retry-After at once; over the limit they queue (8 people, 20 s) and overflow gets 503. **The "AI" part is only this rule-based feedback control (AIMD), not machine learning.** It joins aruaru-llm's fair queue with `x-tenant: maid-cafe-vsc`. Tunable via `AI_GATE_*`.
+- Translate worker: M2M100 418M int8 (MIT) runs as `aruaru-translate.service` (127.0.0.1:4620, 2 threads, MemoryMax=900M); aruaru-llm gets `ARUARU_TRANSLATE_URL` via drop-in `30-translate.conf`. Measured: worker RSS about 670 MB, free memory afterwards about 730-1000 MB, about 1.5 s per sentence.
+- Production checks (2026-11-27): 401 for all four methods without login, 401 with a fake token, `.v1` 404, `aruaru_llm.Llm/*` from the front 404, every domain answers exactly as before the swap, no error logs. The logged-in flow (OTP → token → Translate returned a real Japanese translation, Generate 200, empty Ocr 400, 503 + Retry-After at the memory threshold, limit 1 / queue 1 with 4 concurrent → 503×3 / 200×1) was verified with the same binary run temporarily on the VPS loopback only, using the dev code print that works only when SMTP is not configured. **Receiving a real OTP e-mail needs a person and is unverified.** Old binary: `open-english-server.before-aigate-20261127`.
+- Incident note: the first temporary run from `/root` let the built-in component updater (`component_update.rs`) treat `/root/aruaru-llm` (a link to the repo) as its own component and stop production aruaru-llm three times (systemd restarted it; no files were overwritten; temp files removed). Run test instances from a dedicated folder without component folders.
+
+## 2026-11-27 AI入口のトークンを再起動後も有効に / AiGate tokens survive restarts
+**日本語**: `/openenglish.AiGate/*` のログイントークンはメモリだけに保存され、サーバー再起動で消えていた。トークンの **SHA-256 だけ**を JSON(DB と同じ `data/` の `ai-gate-tokens.json`、権限600、一時ファイル→置き換えで保存)へ書き、起動時に期限内のものだけ読み込むよう修正(期限7日は従来どおり、平文はディスクに書かない、`OPEN_ENGLISH_AI_GATE_TOKENS` で場所を変更可)。試験を追加(ハッシュのみ保存・権限600・読み直し・期限切れは読まない)、あわせて未宣言だった AiGate ルートを API 文書へ追加し `cargo test` 111件成功。本番(`open-english`・`open-english-demo`)へバックアップ `open-english-server.before-tokenpersist-20261127` 付きで入れ替え、未ログイン/不正トークン401・各ドメインの応答が入れ替え前と同じ・エラーログ0を実測。**未確認**: 実際にOTPでログインして再起動後もトークンが使えることの本番での通し(本人のOTPが要る)。
+**English**: `/openenglish.AiGate/*` tokens lived only in memory and were lost on restart. Now only the token's **SHA-256** is written to JSON (`ai-gate-tokens.json` in the same `data/` as the DB, mode 600, atomic temp-file rename) and unexpired entries are loaded at startup (7-day TTL unchanged, no plaintext on disk, path overridable with `OPEN_ENGLISH_AI_GATE_TOKENS`). Tests added (hash-only, mode 600, reload, expired skipped); the undeclared AiGate routes were added to the API docs; `cargo test` 111 pass. Deployed to `open-english` and `open-english-demo` with backup `open-english-server.before-tokenpersist-20261127`; measured unauthenticated/bad-token 401, unchanged responses on each domain, zero error logs. **Unverified**: an end-to-end production login via OTP surviving a restart (needs the owner's OTP).

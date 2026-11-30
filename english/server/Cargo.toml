@@ -6,9 +6,9 @@ rust-version = "1.75"
 description = "open-englishの静的フロントエンド(index.html/style.css/app.js等)をRPoem(open-runo-poem-compat)で配信するローカルサーバー。file://やpython3 -m http.serverへの依存を解消し、auto-update.jsのfetch()が確実に動作するようにする。"
 
 [dependencies]
-open-runo-poem-compat = { path = "../../../RPoem/crates/open-runo-poem-compat", features = ["tls"] }
+open-runo-poem-compat = { path = "../../RPoem/crates/open-runo-poem-compat", features = ["tls"] }
 # 声の後処理(先生=メイド風、ヘルパー=太く低い男性)。RPoemの共有クレート(2026-09-30新設、`RPoem/docs/voice.md`)
-open-runo-voice = { path = "../../../RPoem/crates/open-runo-voice" }
+open-runo-voice = { path = "../../RPoem/crates/open-runo-voice" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "time", "sync"] }
 # 自動アップデート機能(2026-08-11追加、ユーザー指示「起動時の自動
 # メンテナンスで自動UPDATEの自動バージョンアップ機能も搭載して、
@@ -56,11 +56,11 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 # ——RPC/wire formatの型付き入出力を明示的に想定した関数)を踏まえると
 # 過度に狭い解釈だったため撤回し、この新規HTTPエンドポイントでは実際に
 # RS-JSONの厳密モード(`parse_strict`と同じRFC 8259検証)を経由させる。
-rust-json = { path = "../../../RS-JSON", features = ["fast"] }
+rust-json = { path = "../../RS-JSON", features = ["fast"] }
 # CPU命令セット(AVX2/AVX-512/PCLMULQDQ/AES-NI等)のランタイム検出。
 # aon-co-jpエコシステム共通のライブラリクレート(2026-08-22導入)。
 # /v1/cpu-runtime エンドポイントと起動ログで使用する。
-open-cpu = { path = "../../../open-cpu" }
+open-cpu = { path = "../../open-cpu" }
 bytes = "1.9"
 http-body-util = "0.1"
 hyper = { version = "1.10", features = ["full"] }
