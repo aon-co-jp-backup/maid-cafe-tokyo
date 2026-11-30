@@ -5,6 +5,10 @@
 メイドカフェ先生の英会話・学習(maid-cafe-english)と、データ分析(realdata.pro)のハイブリッド。設計の正本は `maid-cafe-se` リポジトリの `docs/maid-cafe-tokyo-design.md`。
 Hybrid of the maid-cafe English teacher (maid-cafe-english) and data analysis (realdata.pro). Design doc: `docs/maid-cafe-tokyo-design.md` in `maid-cafe-se`.
 
+## 2026-11-30 動作元をこのリポジトリへ一本化 / Production now runs from this repository
+- **日本語**: 本番VPSは、このリポジトリのクローン `/root/easy-web.tokyo/maid-cafe.tokyo` から動いています。英会話アプリは `english/`(maid-cafe-english と同じ中身)、サービス名は `maid-cafe-tokyo.service`・`maid-cafe-tokyo-demo.service`・`maid-cafe-tokyo-autoupdate.timer`、設定は `/etc/maid-cafe-tokyo.env`。旧 `open-english*` のサービスと旧フォルダーは削除しました。ニュース記録の自動保存も、このリポジトリへ届きます。データ分析(`/data/`)の `rrd-server` は、まだ `realdata.pro` のクローン(`/root/repository/realdata.pro`)から動いています。
+- **English**: The production VPS runs from this repository's clone at `/root/easy-web.tokyo/maid-cafe.tokyo`. The English app is `english/` (same content as maid-cafe-english); services are `maid-cafe-tokyo.service`, `maid-cafe-tokyo-demo.service` and `maid-cafe-tokyo-autoupdate.timer`; settings live in `/etc/maid-cafe-tokyo.env`. The old `open-english*` services and the old folder were removed. The automatic news archive now pushes here. The data-analysis part (`/data/`, `rrd-server`) still runs from the `realdata.pro` clone (`/root/repository/realdata.pro`).
+
 ## 構成 / Layout(2026-11-02に実機で確認)
 ```
 利用者 → open-web-server(HTTPS 443、自前の証明書) ─┬─ /data/*   → rrd-server          127.0.0.1:4701 (realdata.pro)
