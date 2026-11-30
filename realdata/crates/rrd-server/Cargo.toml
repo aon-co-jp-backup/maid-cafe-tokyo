@@ -16,15 +16,15 @@ rrd-core = { path = "../rrd-core" }
 rrd-compute = { path = "../rrd-compute" }
 rrd-render = { path = "../rrd-render" }
 rrd-tune = { path = "../rrd-tune" }
-opencuda-core = { path = "../../../../open-cuda/crates/opencuda-core" }
+opencuda-core = { path = "../../.deps/open-cuda/crates/opencuda-core" }
 base64 = "0.23"
 # RPoem は deps.lock でコミット固定し .deps/ に取得したものを使う(scripts/fetch-deps)。
-open-runo-poem-compat = { path = "../../../../RPoem/crates/open-runo-poem-compat" }
+open-runo-poem-compat = { path = "../../.deps/RPoem/crates/open-runo-poem-compat" }
 async-graphql = "7"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "signal"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rust-json = { path = "../../../../RS-JSON" }
+rust-json = { path = "../../.deps/RS-JSON" }
 sonic-rs = "0.5"
 http-body-util = "0.1"
 bytes = "1"

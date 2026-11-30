@@ -10,7 +10,7 @@ rust-version = "1.89"
 
 [dependencies]
 # open-directx / open-cpu は deps.lock でコミット固定し .deps/ に取得したものを使う(scripts/fetch-deps)。
-directx-graphics-vulkan = { path = "../../../../open-directx/crates/directx-graphics-vulkan" }
-directx-shader-translate = { path = "../../../../open-directx/crates/directx-shader-translate" }
-open-cpu = { path = "../../../../open-cpu" }
+directx-graphics-vulkan = { path = "../../.deps/open-directx/crates/directx-graphics-vulkan" }
+directx-shader-translate = { path = "../../.deps/open-directx/crates/directx-shader-translate" }
+open-cpu = { path = "../../.deps/open-cpu" }
 png = "0.18"

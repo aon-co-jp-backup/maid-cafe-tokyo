@@ -158,10 +158,10 @@ pub fn render_cpu(tris: &[Tri], w: u32, h: u32, simd: Simd) -> Vec<u8> {
 
 // open-directx のパススルー用シェーダー(fxc でコンパイル済みの DXBC)
 const TRIANGLE_VS_DXBC: &[u8] = include_bytes!(
-    "../../../../../open-directx/crates/directx-shader-translate/shaders/triangle_vs.dxbc"
+    "../../../.deps/open-directx/crates/directx-shader-translate/shaders/triangle_vs.dxbc"
 );
 const TRIANGLE_PS_DXBC: &[u8] = include_bytes!(
-    "../../../../../open-directx/crates/directx-shader-translate/shaders/triangle_ps.dxbc"
+    "../../../.deps/open-directx/crates/directx-shader-translate/shaders/triangle_ps.dxbc"
 );
 
 /// GPU(open-directx / Vulkan)で描く。戻り値は (RGBA, デバイス名)。

@@ -10,7 +10,7 @@ rust-version.workspace = true
 [dependencies]
 rrd-core = { path = "../rrd-core" }
 # open-cuda は deps.lock でコミット固定し .deps/ に取得したものを使う(scripts/fetch-deps)。
-opencuda-core = { path = "../../../../open-cuda/crates/opencuda-core" }
-opencuda-cpu = { path = "../../../../open-cuda/crates/opencuda-cpu" }
-opencuda-blas = { path = "../../../../open-cuda/crates/opencuda-blas" }
+opencuda-core = { path = "../../.deps/open-cuda/crates/opencuda-core" }
+opencuda-cpu = { path = "../../.deps/open-cuda/crates/opencuda-cpu" }
+opencuda-blas = { path = "../../.deps/open-cuda/crates/opencuda-blas" }
 anyhow = "1"
