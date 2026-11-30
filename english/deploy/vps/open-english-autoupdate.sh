@@ -7,14 +7,14 @@
 # Env overrides (for tests): FORCE_TAG=vX.Y.Z (apply even if not newer), DRY=1, OE_TEST_FAIL=1 (force health failure).
 set -uo pipefail
 
-REPO="${OE_REPO:-aon-co-jp/maid-cafe-english}"
+REPO="${OE_REPO:-aon-co-jp/maid-cafe-tokyo}"
 ASSET="open-english-installer-linux-x86_64.tar.gz"
-ROOT="${OE_ROOT:-/root/easy-web.tokyo/open-english}"
+ROOT="${OE_ROOT:-/root/easy-web.tokyo/maid-cafe.tokyo/english}"
 BIN="${OE_BIN:-$ROOT/server/target/release/open-english-server}"
-WEB="${OE_WEB:-/root/url/easy-web.tokyo/open-english}"
-STATE_DIR="${OE_STATE_DIR:-/var/lib/open-english-autoupdate}"
-BAK_ROOT="${OE_BAK_ROOT:-/root/open-english-autoupdate-bak}"
-SERVICES=(open-english open-english-demo)
+WEB="${OE_WEB:-$ROOT}"
+STATE_DIR="${OE_STATE_DIR:-/var/lib/maid-cafe-tokyo-autoupdate}"
+BAK_ROOT="${OE_BAK_ROOT:-/root/maid-cafe-tokyo-autoupdate-bak}"
+read -r -a SERVICES <<< "${OE_SERVICES:-maid-cafe-tokyo maid-cafe-tokyo-demo}"
 HEALTH=("http://127.0.0.1:8104/healthz" "http://127.0.0.1:8107/healthz")
 PROBE_PORT="${OE_PROBE_PORT:-8199}"
 
