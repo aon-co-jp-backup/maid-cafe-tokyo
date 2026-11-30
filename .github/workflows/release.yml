@@ -19,6 +19,7 @@ jobs:
           path: |
             english/server/target
             realdata/target
+            realdata/.deps
             ~/.cargo/registry
           key: build-${{ hashFiles('deps.lock') }}
           restore-keys: build-

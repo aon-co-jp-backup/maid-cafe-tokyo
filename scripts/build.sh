@@ -10,6 +10,7 @@ grep -vE '^\s*(#|$)' "$here/deps.lock" | while read -r name url rev; do
   git -C "$d" -c advice.detachedHead=false checkout --quiet "$rev"
 done
 cargo build --release --manifest-path "$here/english/server/Cargo.toml" ${KOKORO:+--features kokoro}   # KOKORO=1 でKokoro(日本語音声)入り(VPS本番と同じ)
+bash "$here/realdata/scripts/fetch-deps.sh"   # realdata は自前の deps.lock で .deps/ に取得(realdata.pro と同じ方式)
 cargo build --release --manifest-path "$here/realdata/Cargo.toml" -p rrd-server
 out="$here/dist/pkg"; rm -rf "$here/dist"; mkdir -p "$out/bin" "$out/open-english"
 cp "$here/english/server/target/release/open-english-server" "$out/bin/"
