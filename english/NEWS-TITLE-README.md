@@ -37293,3 +37293,114 @@ Tags: `China (English)` `2026-11`
 
 - (no items / 記事なし)
 
+
+## アーカイブ日 / Archived on 2026-12-01
+
+### Afghanistan(検索日時 / searched at: 2026-11-30)
+
+Tags: `Afghanistan` `2026-11`
+
+- (no items / 記事なし)
+
+### Italy(検索日時 / searched at: 2026-11-30)
+
+Tags: `Italy` `2026-11`
+
+- (no items / 記事なし)
+
+### Iran(検索日時 / searched at: 2026-11-30)
+
+Tags: `Iran` `2026-11`
+
+- (no items / 記事なし)
+
+### Brazil(検索日時 / searched at: 2026-11-30)
+
+Tags: `Brazil` `2026-11`
+
+- (no items / 記事なし)
+
+### Germany(検索日時 / searched at: 2026-11-30)
+
+Tags: `Germany` `2026-11`
+
+- (no items / 記事なし)
+
+### France(検索日時 / searched at: 2026-11-30)
+
+Tags: `France` `2026-11`
+
+- (no items / 記事なし)
+
+### Egypt(検索日時 / searched at: 2026-11-30)
+
+Tags: `Egypt` `2026-11`
+
+- (no items / 記事なし)
+
+### Malaysia(検索日時 / searched at: 2026-11-30)
+
+Tags: `Malaysia` `2026-11`
+
+- (no items / 記事なし)
+
+### Tajikistan(検索日時 / searched at: 2026-11-30)
+
+Tags: `Tajikistan` `2026-11`
+
+- (no items / 記事なし)
+
+### Brazil (Japanese)(検索日時 / searched at: 2026-11-30)
+
+Tags: `Brazil (Japanese)` `2026-11`
+
+- (no items / 記事なし)
+
+### Cambodia(検索日時 / searched at: 2026-11-30)
+
+Tags: `Cambodia` `2026-11`
+
+- (no items / 記事なし)
+
+### Brazil (English)(検索日時 / searched at: 2026-11-30)
+
+Tags: `Brazil (English)` `2026-11`
+
+- (no items / 記事なし)
+
+### Austria(検索日時 / searched at: 2026-11-30)
+
+Tags: `Austria` `2026-11`
+
+- (no items / 記事なし)
+
+### Philippines(検索日時 / searched at: 2026-11-30)
+
+Tags: `Philippines` `2026-11`
+
+- (no items / 記事なし)
+
+### South Africa(検索日時 / searched at: 2026-11-30)
+
+Tags: `South Africa` `2026-11`
+
+- (no items / 記事なし)
+
+### Taiwan(検索日時 / searched at: 2026-11-30)
+
+Tags: `Taiwan` `2026-11`
+
+- (no items / 記事なし)
+
+### Thailand(検索日時 / searched at: 2026-11-30)
+
+Tags: `Thailand` `2026-11`
+
+- (no items / 記事なし)
+
+### Switzerland(検索日時 / searched at: 2026-11-30)
+
+Tags: `Switzerland` `2026-11`
+
+- (no items / 記事なし)
+
