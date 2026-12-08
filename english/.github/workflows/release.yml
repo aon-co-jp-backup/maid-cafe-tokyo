@@ -24,7 +24,7 @@ name: Release installers (Windows/Linux/macOS)
 # **さらに、`RS-SmartTCP`自身も`open-raid-z`(open_raid_z_core/
 # zfs_accel_hlsl、RAID-Z2/Z3パリティ計算ブリッジ)へのsibling path依存を
 # 持つ**(v0.6.0リリースタグで初めて実際に踏んだCI失敗、2026-08-11)。
-# **さらに、server/Cargo.tomlは`open-cpu`(SIMD実行基盤)と`RS-JSON`にも
+# **さらに、server/Cargo.tomlは`open-cpu`(SIMD実行基盤)と`RJSON`にも
 # sibling path依存する**(この2つのcheckoutが漏れており、v0.7.0タグの
 # リリースワークフローが`open-cpu`未取得で`cargo build --release`失敗——
 # 2026-09-09に追加。以降v0.6.8のまま新リリースが出ていなかった原因)。
@@ -54,12 +54,12 @@ jobs:
         run: git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z
       - name: Checkout open-cpu (server/Cargo.toml sibling path dependency)
         run: git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
-      - name: Checkout RS-JSON (server/Cargo.toml sibling path dependency)
-        run: git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+      - name: Checkout RJSON (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RJSON.git ../RJSON
       # 2026-09-14追加(ユーザー指示「ビルド速度自体の改善〈キャッシュ戦略の
       # 見直し等〉が必要」への対応): `~/.cargo`のレジストリ・gitチェック
       # アウト・`target/`をキャッシュし、依存クレートの再ダウンロード・
-      # 再コンパイルを省略する。sibling path依存(RPoem/open-cpu/RS-JSON等)
+      # 再コンパイルを省略する。sibling path依存(RPoem/open-cpu/RJSON等)
       # はキャッシュキーに含まれないため、それらの内容が変わった場合は
       # `workspaces`設定でtarget内の当該パッケージ分だけ再ビルドされる
       # (Swatinem/rust-cacheの標準動作、正直な開示: 完全な差分検知では
@@ -113,8 +113,8 @@ jobs:
         run: git clone --depth=1 https://github.com/aon-co-jp/open-raid-z.git ../open-raid-z
       - name: Checkout open-cpu (server/Cargo.toml sibling path dependency)
         run: git clone --depth=1 https://github.com/aon-co-jp/open-cpu.git ../open-cpu
-      - name: Checkout RS-JSON (server/Cargo.toml sibling path dependency)
-        run: git clone --depth=1 https://github.com/aon-co-jp/RS-JSON.git ../RS-JSON
+      - name: Checkout RJSON (server/Cargo.toml sibling path dependency)
+        run: git clone --depth=1 https://github.com/aon-co-jp/RJSON.git ../RJSON
       # 2026-09-14追加(キャッシュ戦略、Windows版ジョブのコメント参照)。
       # matrixジョブ(Linux/macOS)なので`os_label`をキャッシュキーに含めて
       # 混ざらないようにする(Swatinem/rust-cacheはOS名を自動的にキーへ
@@ -158,7 +158,7 @@ jobs:
       - name: Checkout sibling path dependencies
         run: |
           set -eu
-          for r in RPoem open-web-server RS-SmartTCP open-raid-z open-cpu RS-JSON open-cuda aruaru-llm; do
+          for r in RPoem open-web-server RS-SmartTCP open-raid-z open-cpu RJSON open-cuda aruaru-llm; do
             git clone --depth=1 "https://github.com/aon-co-jp/$r.git" "../$r"
           done
       - uses: android-actions/setup-android@v3

@@ -228,7 +228,7 @@ async fn read_body(req: Request) -> Result<bytes::Bytes, Response> {
 }
 
 fn read_json(bytes: &[u8]) -> Result<serde_json::Value, Response> {
-    rust_json::from_slice_strict::<serde_json::Value>(bytes)
+    rjson::from_slice_strict::<serde_json::Value>(bytes)
         .map_err(|e| json(StatusCode::BAD_REQUEST, serde_json::json!({"error": format!("invalid JSON: {e}")})))
 }
 

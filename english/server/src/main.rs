@@ -675,16 +675,16 @@ pub(crate) fn bind_addr() -> SocketAddr {
 }
 
 /// `/v1/db/*`のHTTPボディを、RPoemの`Json<T>`(内部は素の`serde_json`)
-/// ではなく、Rust-JSON(`../../RS-JSON`)の`from_slice_strict`/
+/// ではなく、RJSON(`../../RJSON`)の`from_slice_strict`/
 /// `to_vec_strict`経由で読み書きする(2026-08-18、ユーザー指摘「HTTP
 /// ボディ処理は対象外とはどういう事?」への対応)。**訂正した理解**:
-/// Rust-JSONの`from_slice_strict<T: DeserializeOwned>`/
+/// RJSONの`from_slice_strict<T: DeserializeOwned>`/
 /// `to_vec_strict<T: Serialize>`はRPC/wire format向けの型付き入出力を
 /// 明示的に想定したAPIであり(クレート自身のdoc参照)、埋め込み/静的
 /// JSONファイルのパースに限定される理由は無かった——過去のHANDOFFの
 /// 「対象外」判断は撤回する。RFC 8259厳密モード(`parse_strict`と同じ
 /// 検証)を経由するため、挙動はRPoemの`Json<T>`(`serde_json::from_slice`
-/// 直接呼び出し)と等価——検証の通り道をRust-JSON経由に変えただけで、
+/// 直接呼び出し)と等価——検証の通り道をRJSON経由に変えただけで、
 /// 受理するJSONの範囲自体は変わらない(正直な開示)。
 async fn read_rs_json_body<T: serde::de::DeserializeOwned>(req: Request) -> Result<T, Response> {
     use http_body_util::BodyExt;
@@ -692,8 +692,8 @@ async fn read_rs_json_body<T: serde::de::DeserializeOwned>(req: Request) -> Resu
         Ok(collected) => collected.to_bytes(),
         Err(_) => return Err(rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"error": "failed to read request body"}))),
     };
-    rust_json::from_slice_strict::<T>(&bytes)
-        .map_err(|e| rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"error": format!("invalid JSON body (Rust-JSON strict mode): {e}")})))
+    rjson::from_slice_strict::<T>(&bytes)
+        .map_err(|e| rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"error": format!("invalid JSON body (RJSON strict mode): {e}")})))
 }
 
 /// 単純な生存確認エンドポイント(2026-08-19新設、自動ロールバック機能の
@@ -1423,7 +1423,7 @@ async fn cpu_runtime() -> Response {
 }
 
 fn rs_json_response(status: StatusCode, value: &impl serde::Serialize) -> Response {
-    let body = rust_json::to_vec_strict(value).unwrap_or_else(|_| b"{}".to_vec());
+    let body = rjson::to_vec_strict(value).unwrap_or_else(|_| b"{}".to_vec());
     hyper::Response::builder()
         .status(status)
         .header("content-type", "application/json")
@@ -1441,7 +1441,7 @@ fn rs_json_response(status: StatusCode, value: &impl serde::Serialize) -> Respon
 /// ため、全オリジンからの読み取りを許可しても実害が無いと判断した
 /// (書き込み系エンドポイントには適用しない)。
 fn rs_json_response_cors(status: StatusCode, value: &impl serde::Serialize) -> Response {
-    let body = rust_json::to_vec_strict(value).unwrap_or_else(|_| b"{}".to_vec());
+    let body = rjson::to_vec_strict(value).unwrap_or_else(|_| b"{}".to_vec());
     hyper::Response::builder()
         .status(status)
         .header("content-type", "application/json")
@@ -1786,7 +1786,7 @@ async fn auth_verify_otp(req: Request, db: Arc<Db>) -> Response {
         // 従来通りの単一要素ログイン。
         match auth::verify_otp(&body.email, &body.code) {
             Ok(token) => {
-                let resp_body = rust_json::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
+                let resp_body = rjson::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
                 hyper::Response::builder()
                     .status(StatusCode::OK)
                     .header("content-type", "application/json")
@@ -1851,7 +1851,7 @@ async fn auth_qr_login_finish(req: Request) -> Response {
     };
     match auth::qr_login_finish(&body.id) {
         Ok(token) => {
-            let resp_body = rust_json::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
+            let resp_body = rjson::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
             hyper::Response::builder()
                 .status(StatusCode::OK)
                 .header("content-type", "application/json")
@@ -1952,7 +1952,7 @@ async fn auth_totp_verify(req: Request, db: Arc<Db>) -> Response {
     }
     match auth::totp_verify(&db, &body.email, &body.code) {
         Ok(token) => {
-            let resp_body = rust_json::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
+            let resp_body = rjson::to_vec_strict(&crate::api_docs::OkResponse { ok: true }).unwrap_or_else(|_| b"{}".to_vec());
             hyper::Response::builder()
                 .status(StatusCode::OK)
                 .header("content-type", "application/json")
@@ -2538,7 +2538,7 @@ async fn db_migrate_legacy(req: Request, db: Arc<Db>) -> Response {
 
 /// Connectの単純呼び出し(POST+JSON本文)を、元々クエリ文字列で引数を受けていたGET用ハンドラへつなぐ
 /// アダプタ(2026-11-05新設)。本文のJSONオブジェクトの文字列/数値/真偽値のフィールドをURIのクエリへ
-/// 書き込んでから元のハンドラを呼ぶ(URLに既にあるクエリは残す)。本文は64KiBまで、RS-JSONの`parse_secure`で読む。
+/// 書き込んでから元のハンドラを呼ぶ(URLに既にあるクエリは残す)。本文は64KiBまで、RJSONの`parse_secure`で読む。
 fn wrap_get<F, Fut>(f: F) -> impl Fn(Request, open_runo_poem_compat::hyper_compat::Params) -> std::pin::Pin<Box<dyn std::future::Future<Output = Response> + Send>> + Send + Sync + 'static
 where
     F: Fn(Request, open_runo_poem_compat::hyper_compat::Params) -> Fut + Send + Sync + 'static,
@@ -2565,7 +2565,7 @@ where
             }
             if !buf.is_empty() {
                 let text = String::from_utf8_lossy(&buf).to_string();
-                let v: serde_json::Value = match rust_json::from_str_secure(&text, &rust_json::Limits::small()) {
+                let v: serde_json::Value = match rjson::from_str_secure(&text, &rjson::Limits::small()) {
                     Ok(v) => v,
                     Err(e) => return rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"code": "invalid_argument", "message": format!("invalid JSON body: {e}"), "error": format!("invalid JSON body: {e}")})),
                 };
@@ -2970,8 +2970,8 @@ async fn read_capped_rs_json_body<T: serde::de::DeserializeOwned>(req: Request, 
             ))
         }
     };
-    rust_json::from_slice_strict::<T>(&bytes)
-        .map_err(|e| rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"error": format!("invalid JSON body (Rust-JSON strict mode): {e}")})))
+    rjson::from_slice_strict::<T>(&bytes)
+        .map_err(|e| rs_json_response(StatusCode::BAD_REQUEST, &serde_json::json!({"error": format!("invalid JSON body (RJSON strict mode): {e}")})))
 }
 
 // ----------------------------------------------------------------------------
@@ -3228,7 +3228,7 @@ async fn world_languages() -> Response {
         }
     };
     // 速い値の型(sonic_rs::Value)で読む。静的な同梱ファイルなので防御付きの読み込みは不要。
-    use rust_json::fast::sonic_rs::{self, JsonContainerTrait, JsonValueTrait};
+    use rjson::fast::sonic_rs::{self, JsonContainerTrait, JsonValueTrait};
     let parsed: sonic_rs::Value = match sonic_rs::from_str(&raw) {
         Ok(v) => v,
         Err(e) => {
@@ -3302,7 +3302,7 @@ async fn region_info(req: Request) -> Response {
         }
     };
     // 速い値の型(sonic_rs::Value)で読む。静的な同梱ファイルなので防御付きの読み込みは不要。
-    use rust_json::fast::sonic_rs::{self, JsonContainerTrait, JsonValueTrait};
+    use rjson::fast::sonic_rs::{self, JsonContainerTrait, JsonValueTrait};
     let parsed: sonic_rs::Value = match sonic_rs::from_str(&raw) {
         Ok(v) => v,
         Err(e) => {

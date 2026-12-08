@@ -1,7 +1,7 @@
 # Rebuild the Android native binaries bundled in the APK (jniLibs/arm64-v8a):
 #   libopenenglishserver.so (open-english-server), libaruarullm.so (aruaru-llm), libopen_cpu.so (open-cpu)
 # Run from PowerShell 5.1 on Windows. Needs: rustup target aarch64-linux-android, cargo-ndk, NDK 27.1.12297006.
-# Sibling clones expected next to this repo: ..\aruaru-llm (main, with the open-cpu [patch]), ..\open-cpu, ..\RPoem, ..\RS-JSON, ...
+# Sibling clones expected next to this repo: ..\aruaru-llm (main, with the open-cpu [patch]), ..\open-cpu, ..\RPoem, ..\RJSON, ...
 $ErrorActionPreference = "Stop"
 $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
 $env:ANDROID_NDK_HOME = "$env:LOCALAPPDATA\Android\Sdk\ndk\27.1.12297006"
