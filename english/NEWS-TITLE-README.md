@@ -39654,3 +39654,126 @@ Tags: `Brazil` `2026-12`
 
 - (no items / 記事なし)
 
+
+## アーカイブ日 / Archived on 2026-12-12
+
+### Tajikistan (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Tajikistan (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Switzerland (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Switzerland (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Tajikistan (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Tajikistan (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Switzerland (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Switzerland (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Afghanistan (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Afghanistan (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Austria (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Austria (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Ukraine (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Ukraine (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Ukraine (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Ukraine (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Austria (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Austria (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Russia (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Russia (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Iran (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Iran (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Afghanistan (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Afghanistan (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Egypt (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Egypt (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Italy (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Italy (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Italy (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Italy (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### France (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `France (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Russia (English)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Russia (English)` `2026-12`
+
+- (no items / 記事なし)
+
+### Egypt (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Egypt (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### France (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `France (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
+### Iran (Japanese)(検索日時 / searched at: 2026-12-11)
+
+Tags: `Iran (Japanese)` `2026-12`
+
+- (no items / 記事なし)
+
