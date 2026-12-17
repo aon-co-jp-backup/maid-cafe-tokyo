@@ -214,6 +214,11 @@ fn mirrors_from_env() -> Vec<MirrorTarget> {
         ("OPEN_ENGLISH_DATABASE_URL_SECONDARY", "secondary (PostgreSQL)"),
     ] {
         if let Some(url) = std::env::var(var).ok().filter(|s| !s.trim().is_empty()) {
+            let label = if var == "OPEN_ENGLISH_DATABASE_URL_SECONDARY" && is_mongo(&url) {
+                "secondary (MongoDB)"
+            } else {
+                label
+            };
             out.push(MirrorTarget { label: label.to_string(), url });
         }
     }
@@ -230,6 +235,23 @@ fn mirrors_from_env() -> Vec<MirrorTarget> {
 /// 不能・タイムアウト・SQLエラーになっても、もう片方の書き込みは
 /// そのまま完了する(SQLite側が常に正の情報源であり続ける設計は従来
 /// 通りで、どちらのミラーが失敗してもHTTPリクエスト自体は成功する)。
+async fn mirror_message(url: &str, role: &str, content: &str) -> Result<(), String> {
+    if !is_mongo(url) {
+        return mirror_message_to_postgres(url, role, content).await;
+    }
+    use mongodb::bson::{doc, DateTime};
+    let client = mongodb::Client::with_uri_str(url).await.map_err(|_| "MongoDB configuration")?;
+    let database = client.default_database().ok_or("MongoDB URI requires a database")?;
+    database.collection::<mongodb::bson::Document>("open_english_messages")
+        .insert_one(doc! { "role": role, "content": content, "created_at": DateTime::now() })
+        .await.map_err(|_| "MongoDB insert failed")?;
+    Ok(())
+}
+
+fn is_mongo(url: &str) -> bool {
+    url.starts_with("mongodb://") || url.starts_with("mongodb+srv://")
+}
+
 pub async fn mirror_message_to_postgres(url: &str, role: &str, content: &str) -> Result<(), String> {
     // エラーは`source()`まで辿って文字列化する——tokio-postgresの
     // Displayは"invalid configuration"のように要約だけを返すことがあり、
@@ -424,7 +446,7 @@ pub async fn outbox_retry_once(db_path: PathBuf, mirrors: Vec<MirrorTarget>) -> 
             // 誤って別のDBへ書き込まないよう、何もせず残す。
             continue;
         };
-        match mirror_message_to_postgres(&target.url, &role, &content).await {
+        match mirror_message(&target.url, &role, &content).await {
             Ok(()) => ok_ids.push(id),
             Err(e) => fail.push((id, e)),
         }
@@ -528,7 +550,7 @@ impl Db {
             .map(|m| {
                 let (role, content) = (role.clone(), content.clone());
                 tokio::spawn(async move {
-                    let result = mirror_message_to_postgres(&m.url, &role, &content).await;
+                    let result = mirror_message(&m.url, &role, &content).await;
                     (m.label, result)
                 })
             })

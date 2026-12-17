@@ -415,3 +415,9 @@ DuckDNS، پنل‌های رابط کاربری قابل جمع‌شدن، آز�
 جدید open-cg-cad، آزمون تمرینی چندزبانه برای گواهینامه «دانشمند داده»
 آمریکایی، و موضوع نظر جدید درباره پس‌انداز بازنشستگی. جزئیات کامل فقط
 در نسخه ژاپنی.
+
+## DUAL DB · aruaru-db + MongoDB
+
+پیش از تغییر، از داده‌ها نسخهٔ پشتیبان بگیرید و آن‌ها را بررسی کنید.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

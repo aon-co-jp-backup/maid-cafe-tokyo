@@ -624,3 +624,9 @@ Zeichnungs-Upload + textbasierter KI-Kommentar zusammen mit dem neuen
 open-cg-cad-Server, mehrsprachiger Übungstest für die
 US-Zertifizierung „Data Scientist“, sowie ein neues Meinungsthema zur
 Altersvorsorge. Vollständige Details nur in der japanischen Version.
+
+## DUAL DB · aruaru-db + MongoDB
+
+Sichern und prüfen Sie die Daten vor der Umstellung.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

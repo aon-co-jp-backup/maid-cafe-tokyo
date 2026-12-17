@@ -6,6 +6,7 @@ rust-version = "1.75"
 description = "open-englishの静的フロントエンド(index.html/style.css/app.js等)をRPoem(open-runo-poem-compat)で配信するローカルサーバー。file://やpython3 -m http.serverへの依存を解消し、auto-update.jsのfetch()が確実に動作するようにする。"
 
 [dependencies]
+mongodb = "3"
 open-runo-poem-compat = { path = "../../../RPoem/crates/open-runo-poem-compat", features = ["tls"] }
 # 声の後処理(先生=メイド風、ヘルパー=太く低い男性)。RPoemの共有クレート(2026-09-30新設、`RPoem/docs/voice.md`)
 open-runo-voice = { path = "../../../RPoem/crates/open-runo-voice" }

@@ -508,3 +508,9 @@ nouveau serveur open-cg-cad, test blanc multilingue pour la
 certification américaine « Data Scientist », et un nouveau sujet
 d'opinion sur l'épargne retraite. Détails complets uniquement dans la
 version japonaise.
+
+## DUAL DB · aruaru-db + MongoDB
+
+Sauvegardez et vérifiez les données avant la bascule.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

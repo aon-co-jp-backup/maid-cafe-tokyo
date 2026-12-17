@@ -1204,3 +1204,17 @@ Reading into `serde_json::Value` gives almost no speed-up even with SIMD (188 ms
 **Adoption**: in `Cargo.toml`, `rjson = { path = "../RJSON", features = ["fast"] }`. Example in `RJSON/README.md`.
 
 **Status in this repository**: Not yet applied (policy only). Code will be switched over place by place, starting where measurements show large or frequent JSON reads.
+
+## DUAL DB · aruaru-db + MongoDB
+
+Back up and verify existing data before switching.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`
+
+SQLite remains authoritative. Messages are mirrored to aruaru-db and MongoDB. Drain pending PostgreSQL retries before changing the secondary URI.
+
+## VPS · aruaru-db
+
+VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
+
+The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.

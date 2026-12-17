@@ -401,3 +401,9 @@ iPhone/iPad виключені з цього механізму автоонов
 open-cg-cad, багатомовний пробний тест для сертифікації "Data
 Scientist", і нова тема думки про пенсійні заощадження. Повні деталі
 лише в японській версії.
+
+## DUAL DB · aruaru-db + MongoDB
+
+Перед переходом створіть резервну копію та перевірте дані.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

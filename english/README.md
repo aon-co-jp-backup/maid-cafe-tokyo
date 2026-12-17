@@ -1688,3 +1688,17 @@ DATABASEに蓄積するデータが溢れる前に非公開GitHubリポジトリ
 ## 2026-11-27 AI入口のトークンを再起動後も有効に / AiGate tokens survive restarts
 **日本語**: `/openenglish.AiGate/*` のログイントークンはメモリだけに保存され、サーバー再起動で消えていた。トークンの **SHA-256 だけ**を JSON(DB と同じ `data/` の `ai-gate-tokens.json`、権限600、一時ファイル→置き換えで保存)へ書き、起動時に期限内のものだけ読み込むよう修正(期限7日は従来どおり、平文はディスクに書かない、`OPEN_ENGLISH_AI_GATE_TOKENS` で場所を変更可)。試験を追加(ハッシュのみ保存・権限600・読み直し・期限切れは読まない)、あわせて未宣言だった AiGate ルートを API 文書へ追加し `cargo test` 111件成功。本番(`open-english`・`open-english-demo`)へバックアップ `open-english-server.before-tokenpersist-20261127` 付きで入れ替え、未ログイン/不正トークン401・各ドメインの応答が入れ替え前と同じ・エラーログ0を実測。**未確認**: 実際にOTPでログインして再起動後もトークンが使えることの本番での通し(本人のOTPが要る)。
 **English**: `/openenglish.AiGate/*` tokens lived only in memory and were lost on restart. Now only the token's **SHA-256** is written to JSON (`ai-gate-tokens.json` in the same `data/` as the DB, mode 600, atomic temp-file rename) and unexpired entries are loaded at startup (7-day TTL unchanged, no plaintext on disk, path overridable with `OPEN_ENGLISH_AI_GATE_TOKENS`). Tests added (hash-only, mode 600, reload, expired skipped); the undeclared AiGate routes were added to the API docs; `cargo test` 111 pass. Deployed to `open-english` and `open-english-demo` with backup `open-english-server.before-tokenpersist-20261127`; measured unauthenticated/bad-token 401, unchanged responses on each domain, zero error logs. **Unverified**: an end-to-end production login via OTP surviving a restart (needs the owner's OTP).
+
+## DUAL DB · aruaru-db + MongoDB
+
+Back up and verify existing data before switching.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`
+
+SQLite remains authoritative. Messages are mirrored to aruaru-db and MongoDB. Drain pending PostgreSQL retries before changing the secondary URI.
+
+## VPS · aruaru-db
+
+VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
+
+The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.

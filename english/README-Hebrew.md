@@ -339,3 +339,9 @@ Releases](https://github.com/aon-co-jp/open-english/releases) ישירות).
 open-cg-cad החדש, מבחן תרגול רב-לשוני עבור תעודת "מדען נתונים"
 האמריקאית, ונושא דעה חדש בנוגע לחיסכון לפנסיה. פרטים מלאים רק בגרסה
 היפנית.
+
+## DUAL DB · aruaru-db + MongoDB
+
+לפני המעבר יש לגבות את הנתונים ולבדוק אותם.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

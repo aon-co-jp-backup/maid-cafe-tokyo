@@ -571,3 +571,9 @@ PostgreSQL с обязательным SSL пока не подходят, а ч
 open-cg-cad, многоязычный пробный тест для сертификации "Data
 Scientist", и новая тема мнения о пенсионных накоплениях. Полные
 подробности только в японской версии.
+
+## DUAL DB · aruaru-db + MongoDB
+
+Перед переключением сохраните резервную копию и проверьте данные.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`

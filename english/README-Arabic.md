@@ -446,3 +446,9 @@ GitHub/VPS، رفع الرسومات + شرح نصي بالذكاء الاصطن
 open-cg-cad الجديد، اختبار تجريبي متعدد اللغات لشهادة "عالم بيانات"
 الأمريكية، وموضوع رأي جديد حول مدخرات التقاعد. التفاصيل الكاملة فقط في
 النسخة اليابانية.
+
+## DUAL DB · aruaru-db + MongoDB
+
+انسخ البيانات احتياطيًا وتحقق منها قبل التبديل.
+
+`OPEN_ENGLISH_DATABASE_URL=postgres://HOST:5433/DB · OPEN_ENGLISH_DATABASE_URL_SECONDARY=mongodb://HOST:27017/DB`
