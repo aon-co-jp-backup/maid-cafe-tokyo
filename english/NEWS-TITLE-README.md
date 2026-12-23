@@ -43482,3 +43482,60 @@ Tags: `Thailand (Japanese)` `2026-12`
 
 - (no items / 記事なし)
 
+
+## アーカイブ日 / Archived on 2026-12-23
+
+### China(検索日時 / searched at: 2026-12-22)
+
+Tags: `China` `2026-12`
+
+- (no items / 記事なし)
+
+### Malaysia(検索日時 / searched at: 2026-12-22)
+
+Tags: `Malaysia` `2026-12`
+
+- (no items / 記事なし)
+
+### Philippines(検索日時 / searched at: 2026-12-22)
+
+Tags: `Philippines` `2026-12`
+
+- (no items / 記事なし)
+
+### Thailand(検索日時 / searched at: 2026-12-22)
+
+Tags: `Thailand` `2026-12`
+
+- (no items / 記事なし)
+
+### Cambodia(検索日時 / searched at: 2026-12-22)
+
+Tags: `Cambodia` `2026-12`
+
+- (no items / 記事なし)
+
+### South Korea(検索日時 / searched at: 2026-12-22)
+
+Tags: `South Korea` `2026-12`
+
+- (no items / 記事なし)
+
+### United States(検索日時 / searched at: 2026-12-22)
+
+Tags: `United States` `2026-12`
+
+- (no items / 記事なし)
+
+### Taiwan(検索日時 / searched at: 2026-12-22)
+
+Tags: `Taiwan` `2026-12`
+
+- (no items / 記事なし)
+
+### Japan(検索日時 / searched at: 2026-12-22)
+
+Tags: `Japan` `2026-12`
+
+- (no items / 記事なし)
+
