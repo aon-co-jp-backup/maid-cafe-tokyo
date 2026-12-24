@@ -7,8 +7,8 @@
 #   - 「著作権上の問題にならない内容は公開、問題になりそうなら非公開」
 #     → 刈り取ったMarkdownを2つに分けてpushする(archive-policy.json参照):
 #         * 公開 : タイトル・リンク・国名・日付・タグだけ(open-english-news-archive)
-#         * 非公開: 抜粋文を含む完全版(open-english-news-snippets-archive)
-#       Yahoo!ニュース等の他社記事の抜粋文は公開側へ載せない。
+#         * 抜粋つき: 抜粋文を含む完全版(open-english-news-snippets-archive)
+#   - 2026-12-25(ユーザー指示): 抜粋つき完全版も公開のままとし、引用の断り書き(QUOTE_NOTE)を入れる。
 #   - 公開設定の安全装置: push先リポジトリの実際の公開設定が、種類ごとの期待値
 #     (公開/非公開)と一致しなければ、何もpushせず止まる(fail closed)。
 #
@@ -159,6 +159,21 @@ resolve_target_repo() {
   echo "$current"
 }
 
+# 抜粋文を含む公開ファイルへ入れる断り書き(2026-12-25、ユーザー指示)。
+QUOTE_NOTE='> ※ 本ページの抜粋文は、勉強と記録(バックアップ)のために、各配信元の記事から引用させて頂きました。著作権は各配信元にあります。 / Excerpts are quoted from the original publishers for study and backup purposes. Copyright belongs to each publisher.'
+
+# $1=Markdownファイル。断り書きが無ければ入れる(見出し行があればその直後、無ければ先頭)。何度実行しても1つだけ。
+ensure_quote_note() {
+  [ -s "$1" ] || return 0
+  if grep -qxF -- "$QUOTE_NOTE" "$1"; then return 0; fi
+  local tmp; tmp="$(mktemp)"
+  NOTE="$QUOTE_NOTE" awk '
+    NR == 1 && /^# / { print; print ""; print ENVIRON["NOTE"]; print ""; next }
+    NR == 1 { print ENVIRON["NOTE"]; print "" }
+    { print }' "$1" > "$tmp" && cat "$tmp" > "$1"
+  rm -f "$tmp"
+}
+
 # 国別ページ(wiki/<国名>.md)へ追記してpushする。$1=リポジトリ名 $2=入力Markdown
 push_country_pages() {
   local repo="$1" input="$2" bytes
@@ -188,6 +203,10 @@ push_country_pages() {
       echo "- [$b](wiki/$b.md)"
     done | sort
   } > "$work/repo/wiki/Home.md"
+  # 抜粋文を含む版($PENDING_MD)を載せるリポジトリだけ、全ページに断り書きを入れる。
+  if [ "$input" = "$PENDING_MD" ]; then
+    for f in "$work"/repo/wiki/*.md; do ensure_quote_note "$f"; done
+  fi
   (
     cd "$work/repo"
     git add wiki/
@@ -221,6 +240,7 @@ rotate_news_readme() {
   local seg; seg="segments/NEWS-TITLE-README-$(date -u +%Y%m%d%H%M).md"
   awk 'b || /^## アーカイブ日/ { b=1; print }' "$NEWS_README" > "$work/repo/$seg"
   if [ ! -s "$work/repo/$seg" ]; then rm -rf "$work"; return 0; fi
+  ensure_quote_note "$work/repo/$seg"
   if ( cd "$work/repo" && git add segments/        && git -c user.email="noreply@aon.tokyo" -c user.name="open-english archive bot" commit --quiet -m "readme-archive: $seg ($sz bytes)"        && git push --quiet origin HEAD 2>>"$LOG_FILE" ); then
     awk '/^## アーカイブ日/ { exit } { print }' "$NEWS_README" > "$NEWS_README.tmp" && mv "$NEWS_README.tmp" "$NEWS_README"
     echo "- $(date -u +%Y-%m-%d) \`$seg\` → [$ORG/$repo](https://github.com/$ORG/$repo)(公開) ($sz bytes)" >> "$STATE_DIR/readme-segments.txt"
@@ -265,6 +285,7 @@ commit_push_self() {
 }
 
 post_steps() {
+  ensure_quote_note "$NEWS_README" || log "警告: 断り書きの追加に失敗しました。"
   rotate_news_readme || true
   build_news_index || log "警告: 索引の生成に失敗しました。"
   commit_push_self || true
